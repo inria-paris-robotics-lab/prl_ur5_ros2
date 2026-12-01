@@ -1,0 +1,9 @@
+# Optional: teleoperation (Quest / AnyTeleop)
+- git:
+    local-name: anyteleop
+    uri: https://github.com/timtmit/anyteleop.git
+    version: main
+- git:
+    local-name: quest_ros2
+    uri: https://github.com/timtmit/quest_ros2.git
+    version: main
