@@ -1,7 +1,7 @@
-# Optional: teleoperation (Quest / AnyTeleop)
+# Optional: teleoperation (Quest / IKteleop)
 - git:
-    local-name: anyteleop
-    uri: https://github.com/timtmit/anyteleop.git
+    local-name: IKteleop
+    uri: https://github.com/timtmit/IKteleop.git
     version: main
 - git:
     local-name: quest_ros2

@@ -22,8 +22,8 @@
     uri: https://github.com/inria-paris-robotics-lab/allegro_hand_ros_v4.git
 # VR teleop (Quest) + LeRobot recording. quest_ros2 has a submodule (oculus_reader): vcs import --recursive
 - git:
-    local-name: anyteleop
-    uri: https://github.com/timtmit/anyteleop.git
+    local-name: IKteleop
+    uri: https://github.com/timtmit/IKteleop.git
     version: main
 - git:
     local-name: quest_ros2
