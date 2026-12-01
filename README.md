@@ -169,6 +169,12 @@ ros2 launch prl_ur5_run sim.launch.py launch_rviz:=<true|false> gazebo_gui:=<tru
 
 To use the UR5 robot with a real setup, you need to modify the robot's network info in `standard_setup.yaml` of the prl_ur5_robot_configuration package.
 
+**On each host PC (once)**, reserve the UR driver ports (50001-50010, see `network_setup.yaml`). Otherwise any outgoing connection (e.g. a browser) can be given one of them as source port, and the driver loops on `Failed to bind socket ... Address already in use`:
+```bash
+sudo cp prl_docker/robots/mantis/11-ur-ports.conf /etc/sysctl.d/
+sudo sysctl --system
+```
+
 Launch control of the real robot:
 
 ```bash
