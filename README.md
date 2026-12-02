@@ -11,6 +11,8 @@
 3. [Prerequisites](#prerequisites)
 4. [Installation](#installation)
    - [Docker Setup](#1-docker-setup-for-docker-ros2)
+   - [Host kernel settings](#host-kernel-settings-once-per-pc)
+   - [Orbbec Femto Mega: network and DDS setup](#orbbec-femto-mega-network-and-dds-setup)
    - [Build and Source Workspace](#rebuild-and-source-the-workspace)
    - [Setup Your Environment](#3-setup-your-environment)
 5. [Usage Tips](#4-usage-tips)
@@ -94,6 +96,26 @@ sudo bash install_udev_rules.sh
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
+### Host kernel settings (once per PC)
+
+The container shares the host kernel: these settings go **on the host**, from the `prl_docker` clone:
+```bash
+sudo cp prl_docker/robots/mantis/{10-ros-dds,11-ur-ports}.conf /etc/sysctl.d/
+sudo sysctl --system
+```
+- `10-ros-dds.conf`: large socket buffers for DDS, otherwise camera images are dropped (see below).
+- `11-ur-ports.conf`: reserves the UR driver ports 50001-50010 (`network_setup.yaml`), otherwise an outgoing connection (e.g. a browser) can take one and the driver loops on `Failed to bind socket ... Address already in use`.
+
+Check: `sysctl net.core.rmem_max net.ipv4.ip_local_reserved_ports` shows `2147483647` and `50001-50010`.
+
+### Orbbec Femto Mega: network and DDS setup
+
+Raw camera images are large (~2.7 MB for 720p color): with default Fast DDS they get dropped (~7 Hz instead of 15). The mantis image (`prl_docker`) therefore uses **CycloneDDS** (`RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`, config in `/etc/cyclonedds/cyclonedds.xml`).
+
+The host must allow large socket buffers, otherwise frames are dropped again: see [Host kernel settings](#host-kernel-settings-once-per-pc).
+
+In `cameras_config.yaml`, use `time_domain: "global"` (capture time on the host clock) to synchronize the cameras with `joint_states`.
+
 ---
 
 ### Rebuild and Source the Workspace
@@ -155,6 +177,8 @@ ros2 launch prl_ur5_run sim.launch.py launch_rviz:=<true|false> gazebo_gui:=<tru
 ### Use with Real Robot
 
 To use the UR5 robot with a real setup, you need to modify the robot's network info in `standard_setup.yaml` of the prl_ur5_robot_configuration package.
+
+The UR driver ports must be reserved on the host, otherwise the driver can loop on `Failed to bind socket ... Address already in use`: see [Host kernel settings](#host-kernel-settings-once-per-pc).
 
 Launch control of the real robot:
 

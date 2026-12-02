@@ -103,6 +103,12 @@ def launch_setup(context):
                 "enable_noise_removal_filter": str(camera_info.get('enable_noise_removal_filter', False)).lower(),
                 "noise_removal_filter_min_diff": str(camera_info.get('noise_removal_filter_min_diff', 10)),
                 "noise_removal_filter_max_size": str(camera_info.get('noise_removal_filter_max_size', 50)),
+
+                # --- DIAGNOSTICS / BUFFERING ---
+                # logs "Frame drop detected: stage=SDK_RECEIVE|ROS_PUBLISH" for each lost frame
+                "enable_frame_drop_log": str(camera_info.get('enable_frame_drop_log', False)).lower(),
+                # color frames waiting for MJPG decode + publish (1 = drop on any hiccup)
+                "color_frame_queue_max_frames": str(camera_info.get('color_frame_queue_max_frames', 1)),
                 
             }.items(),
         )
